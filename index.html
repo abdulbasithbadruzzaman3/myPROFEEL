@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AERION — Personal Portfolio &amp; Link Hub</title>
-  <meta name="description" content="AERION — personal portfolio &amp; interactive link hub. Satu titik terang untuk semua karya, tautan, dan gagasan." />
+  <title>myproFEEL — Personal Portfolio &amp; Link Hub</title>
+  <meta name="description" content="myproFEEL — personal portfolio &amp; interactive link hub. Satu titik terang untuk semua karya, tautan, dan gagasan." />
   <meta name="theme-color" content="#0B1324" />
   <meta name="color-scheme" content="dark light" />
 
@@ -101,11 +101,17 @@
 
     /* ---------- 2. BASE ---------- */
     * { -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      width: 100%;
+    }
 
     body {
       background-color: var(--bg);
       color: var(--text);
+      width: 100%;
+      max-width: 100%;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
@@ -649,6 +655,7 @@
       -webkit-backdrop-filter: blur(6px);
       transition: background .2s ease, transform .2s ease;
     }
+    .modal-close-btn svg, .modal-close-btn i { pointer-events: none; }
     .modal-close-btn:hover { background: rgba(2,6,23,.9); transform: scale(1.05); }
     .modal-close-btn:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.7); outline-offset: 2px; }
 
@@ -1144,10 +1151,10 @@
   <div id="cursor-spotlight" aria-hidden="true"></div>
 
   <!-- ================= KONTEN ================= -->
-  <div class="relative z-10 flex min-h-screen flex-col">
+  <div class="relative z-10 flex min-h-screen w-full flex-col overflow-x-hidden">
 
     <!-- ---------- IDENTITY DOCK ---------- -->
-    <header class="pt-14 md:pt-24">
+    <header class="w-full pt-14 md:pt-24">
       <div class="max-w-3xl mx-auto px-4">
         <section
           id="identity-dock"
@@ -1195,7 +1202,7 @@
                 <h1
                   id="brand-name"
                   class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.26em] text-ink leading-none"
-                >AERION</h1>
+                >myproFEEL</h1>
 
                 <p
                   id="brand-sub"
@@ -1206,6 +1213,8 @@
                   id="brand-bio"
                   class="mt-3 text-[13px] sm:text-sm leading-relaxed text-muted"
                 >Merancang pengalaman digital yang ringan, cepat, dan berkarakter — tempat semua karya, tautan, dan gagasan berkumpul dalam satu titik terang.</p>
+
+                <div id="quick-socials" class="mt-4 flex flex-wrap items-center gap-2" hidden></div>
               </div>
             </div>
 
@@ -1255,7 +1264,7 @@
     </header>
 
     <!-- ---------- WADAH KONTEN ---------- -->
-    <main id="bento-container" class="max-w-3xl mx-auto px-4 mt-6">
+    <main id="bento-container" class="w-full max-w-3xl mx-auto px-4 mt-6">
 
       <section
         id="filter-bar"
@@ -1392,7 +1401,7 @@
         style="border-color: var(--card-border);"
       >
         <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-muted">
-          &copy; <span id="year">2025</span> AERION
+          &copy; <span id="year">2026</span> myproFEEL
         </p>
 
         <button
@@ -1553,7 +1562,7 @@
       <div class="p-5 sm:p-7">
 
         <header class="pr-10">
-          <p class="font-mono text-[9px] uppercase tracking-[0.28em] text-muted">AERION Console</p>
+          <p class="font-mono text-[9px] uppercase tracking-[0.28em] text-muted">myproFEEL Console</p>
           <h2 id="admin-panel-title" class="mt-1 font-display text-xl sm:text-2xl font-semibold text-ink">Panel Admin</h2>
         </header>
 
@@ -1664,6 +1673,7 @@
               <div>
                 <label class="admin-label" for="f-item-kategori">Kategori</label>
                 <select id="f-item-kategori" class="admin-select">
+                  <option value="Kontak_Medsos">Kontak / Medsos (Header Atas)</option>
                   <option value="Web_App">Web App</option>
                   <option value="Desain_DKV">Desain DKV</option>
                   <option value="Video_Motion">Video Motion</option>
@@ -1671,7 +1681,7 @@
                   <option value="Lainnya">Lainnya</option>
                 </select>
               </div>
-              <div>
+              <div data-card-only>
                 <label class="admin-label" for="f-item-ukuran">Ukuran Kartu</label>
                 <select id="f-item-ukuran" class="admin-select">
                   <option value="normal">Normal</option>
@@ -1681,45 +1691,51 @@
             </div>
 
             <div>
-              <label class="admin-label" for="f-item-judul">Judul</label>
-              <input id="f-item-judul" class="admin-input" type="text" placeholder="Judul karya" />
+              <label id="lbl-item-judul" class="admin-label" for="f-item-judul">Judul</label>
+              <input id="f-item-judul" class="admin-input" type="text" placeholder="Judul karya atau nama tombol" />
             </div>
 
-            <div>
+            <div data-card-only>
               <label class="admin-label" for="f-item-subjudul">Subjudul Singkat</label>
               <input id="f-item-subjudul" class="admin-input" type="text" placeholder="Ringkasan maks 2 baris…" />
             </div>
 
-            <div>
+            <div data-card-only>
               <label class="admin-label" for="f-item-deskripsi">Deskripsi Modal</label>
               <textarea id="f-item-deskripsi" class="admin-textarea" placeholder="Deskripsi lengkap saat modal dibuka…"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div data-card-only>
                 <label class="admin-label" for="f-item-tech">Tech Tag</label>
                 <input id="f-item-tech" class="admin-input" type="text" placeholder="React · Tailwind" />
               </div>
               <div>
                 <label class="admin-label" for="f-item-ikon">Ikon Brand</label>
-                <input id="f-item-ikon" class="admin-input" type="text" placeholder="github, globe, palette…" />
-                <p class="mt-1 text-[10px] text-muted">Contoh: github, instagram, youtube, globe, palette, video, file-text</p>
+                <input id="f-item-ikon" class="admin-input" type="text" placeholder="whatsapp, instagram, tiktok, github…" />
+                <p class="mt-1 text-[10px] text-muted">Contoh: whatsapp, instagram, tiktok, youtube, github, mail, globe, send</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="admin-label" for="f-item-link-tujuan">Link Tujuan URL</label>
-                <input id="f-item-link-tujuan" class="admin-input" type="text" placeholder="https://… atau copy:teks" />
-                <p class="mt-1 text-[10px] text-muted">Awali <code>copy:</code> untuk quick-copy</p>
+                <label id="lbl-item-link" class="admin-label" for="f-item-link-tujuan">Link Tujuan URL</label>
+                <input id="f-item-link-tujuan" class="admin-input" type="text" placeholder="https://… atau 08123456789" />
+                <p class="mt-1 text-[10px] text-muted">Bisa tulis nomor WA langsung (08xxx) atau URL medsos</p>
               </div>
-              <div>
+              <div data-card-only>
                 <label class="admin-label" for="f-item-teks-tombol">Teks Tombol</label>
                 <input id="f-item-teks-tombol" class="admin-input" type="text" placeholder="Lihat Proyek" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="wa-template-wrap" hidden>
+              <label class="admin-label" for="f-item-wa-text">Pesan Otomatis WhatsApp (Opsional)</label>
+              <input id="f-item-wa-text" class="admin-input" type="text" placeholder="Halo Basith, saya melihat portofolio myproFEEL dan ingin diskusi…" />
+              <p class="mt-1 text-[10px] text-muted">Otomatis ditambahkan ke link WhatsApp saat diklik pengunjung.</p>
+            </div>
+
+            <div data-card-only class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="admin-label" for="f-item-tipe-media">Tipe Media</label>
                 <select id="f-item-tipe-media" class="admin-select">
@@ -1735,7 +1751,7 @@
               </div>
             </div>
 
-            <div>
+            <div data-card-only>
               <label class="admin-label" for="f-item-file">Upload File Langsung</label>
               <input id="f-item-file" class="admin-input" type="file" accept="image/*,video/*" />
               <p class="mt-1 text-[10px] text-muted">File otomatis diunggah ke Drive dan mengisi kolom di atas.</p>
@@ -1771,6 +1787,9 @@
     /* =========================================================
        1. KONFIGURASI API & FALLBACK DATA
        ========================================================= */
+    /* Cadangan cepat sebelum Sheet sinkron (bisa dikelola penuh via Admin kategori Kontak / Medsos) */
+    const DEFAULT_QUICK_SOCIALS = [];
+
     const API_URL = "https://script.google.com/macros/s/AKfycbwa4pvne7-leV_lWhdkL7gM1l0ECLkcuaZLK8Xt6kIttQ8MgY6OIv56RLbTQzSxkOGrVA/exec";
 
     const FALLBACK_DATA = {
@@ -2238,7 +2257,9 @@
       const wrap = document.getElementById("filter-pills");
       if (!wrap) return;
 
-      const active = getActiveItems();
+      const active = getActiveItems().filter(function (it) {
+        return !isSocialItem(it);
+      });
       const cats = [];
 
       active.forEach(function (item) {
@@ -2416,8 +2437,71 @@
       createIconsSafely();
     }
 
+    function isSocialItem(item) {
+      const c = String((item && item.Kategori) || "").trim().toLowerCase();
+      return c === "kontak_medsos" || c === "kontak" || c === "medsos";
+    }
+
+    function resolveSocialIcon(iconName, url) {
+      const raw = String(iconName || "").toLowerCase().trim();
+      const u = String(url || "").toLowerCase();
+      if (raw.includes("wa") || raw.includes("whatsapp") || u.includes("wa.me") || u.includes("whatsapp.com"))
+        return { lucide: "message-circle", color: "text-emerald-400", hover: "hover:border-emerald-400/50 hover:text-emerald-400" };
+      if (raw.includes("ig") || raw.includes("insta") || u.includes("instagram.com"))
+        return { lucide: "instagram", color: "text-pink-400", hover: "hover:border-pink-400/50 hover:text-pink-400" };
+      if (raw.includes("tiktok") || raw.includes("music") || u.includes("tiktok.com"))
+        return { lucide: "music-2", color: "text-cyan-400", hover: "hover:border-cyan-400/50 hover:text-cyan-400" };
+      if (raw.includes("yt") || raw.includes("youtube") || u.includes("youtube.com") || u.includes("youtu.be"))
+        return { lucide: "youtube", color: "text-red-400", hover: "hover:border-red-400/50 hover:text-red-400" };
+      if (raw.includes("git") || u.includes("github.com"))
+        return { lucide: "github", color: "text-sky-400", hover: "hover:border-sky-400/50 hover:text-sky-400" };
+      if (raw.includes("mail") || raw.includes("email") || u.startsWith("mailto:"))
+        return { lucide: "mail", color: "text-amber-400", hover: "hover:border-amber-400/50 hover:text-amber-400" };
+      if (raw.includes("tele") || u.includes("t.me") || u.includes("telegram"))
+        return { lucide: "send", color: "text-sky-400", hover: "hover:border-sky-400/50 hover:text-sky-400" };
+      if (raw.includes("linkedin") || u.includes("linkedin.com"))
+        return { lucide: "linkedin", color: "text-blue-400", hover: "hover:border-blue-400/50 hover:text-blue-400" };
+      return { lucide: raw || "arrow-up-right", color: "text-accent", hover: "hover:border-white/30 hover:text-ink" };
+    }
+
+    function renderQuickSocials() {
+      const wrap = document.getElementById("quick-socials");
+      if (!wrap) return;
+      const active = getActiveItems().filter(isSocialItem).sort(function (a, b) {
+        return toNum(a.Urutan) - toNum(b.Urutan);
+      });
+      const list = active.length > 0 ? active : DEFAULT_QUICK_SOCIALS;
+      wrap.innerHTML = "";
+      if (list.length === 0) {
+        wrap.setAttribute("hidden", "");
+        return;
+      }
+      wrap.removeAttribute("hidden");
+      list.forEach(function (it) {
+        const href = String(it.Link_Tujuan_URL || "#").trim();
+        const label = String(it.Judul || "Link").trim();
+        const meta = resolveSocialIcon(it.Ikon_Brand, href);
+        const a = document.createElement("a");
+        a.href = href;
+        if (!href.startsWith("mailto:") && !href.startsWith("tel:")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        a.setAttribute("aria-label", label);
+        a.className = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink transition " + meta.hover;
+        a.style.borderColor = "var(--card-border)";
+        a.style.background = "var(--card-bg)";
+        a.innerHTML = '<i data-lucide="' + esc(meta.lucide) + '" class="h-3.5 w-3.5 ' + meta.color + '"></i><span>' + esc(label) + '</span>';
+        wrap.appendChild(a);
+      });
+      createIconsSafely();
+    }
+
     function applyFiltersAndRender() {
-      const active = getActiveItems();
+      renderQuickSocials();
+      const active = getActiveItems().filter(function (it) {
+        return !isSocialItem(it);
+      });
       const cat = UI_STATE.category;
       const q = UI_STATE.query.trim().toLowerCase();
 
@@ -3219,7 +3303,7 @@
       const modal = document.getElementById("pin-modal");
       if (modal) {
         modal.addEventListener("click", function (e) {
-          if (e.target.hasAttribute("data-close-pin")) closePinModal();
+          if (e.target.closest("[data-close-pin]")) closePinModal();
         });
       }
     }
@@ -3385,8 +3469,43 @@
       const fileInput = document.getElementById("f-item-file");
       if (fileInput) fileInput.value = "";
 
+      if (typeof syncAdminFormMode === "function") syncAdminFormMode();
       createIconsSafely();
     }
+
+    function syncAdminFormMode() {
+      const catEl = document.getElementById("f-item-kategori");
+      const ikonEl = document.getElementById("f-item-ikon");
+      const linkEl = document.getElementById("f-item-link-tujuan");
+      const waWrap = document.getElementById("wa-template-wrap");
+      const lblJudul = document.getElementById("lbl-item-judul");
+      const lblLink = document.getElementById("lbl-item-link");
+      if (!catEl) return;
+
+      const isSocial = isSocialItem({ Kategori: catEl.value });
+      document.querySelectorAll("#admin-item-form [data-card-only]").forEach(function (el) {
+        if (isSocial) el.setAttribute("hidden", "");
+        else el.removeAttribute("hidden");
+      });
+
+      if (lblJudul) lblJudul.textContent = isSocial ? "Nama Tombol (tampil di atas)" : "Judul";
+      if (lblLink) lblLink.textContent = isSocial ? "Link Medsos / Nomor WA" : "Link Tujuan URL";
+
+      const ikonVal = String((ikonEl && ikonEl.value) || "").toLowerCase();
+      const linkVal = String((linkEl && linkEl.value) || "").toLowerCase();
+      const isWA = isSocial && (ikonVal.includes("wa") || linkVal.includes("wa.me") || /^(\+?62|08)\d{6,}$/.test(linkVal.replace(/[\s-]/g, "")));
+      if (waWrap) {
+        if (isWA) waWrap.removeAttribute("hidden");
+        else waWrap.setAttribute("hidden", "");
+      }
+    }
+
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "f-item-kategori") syncAdminFormMode();
+    });
+    document.addEventListener("input", function (e) {
+      if (e.target && (e.target.id === "f-item-ikon" || e.target.id === "f-item-link-tujuan")) syncAdminFormMode();
+    });
 
     function renderAdminItemsList() {
       const wrap = document.getElementById("admin-items-list");
@@ -3480,6 +3599,17 @@
       set("f-item-tipe-media", item.Tipe_Media || "");
       set("f-item-link-media", item.Link_Media_Drive || "");
 
+      let waText = "";
+      const rawUrl = String(item.Link_Tujuan_URL || "");
+      if (rawUrl.includes("wa.me/") && rawUrl.includes("text=")) {
+        try {
+          const uObj = new URL(rawUrl);
+          waText = uObj.searchParams.get("text") || "";
+        } catch (err) {}
+      }
+      set("f-item-wa-text", waText);
+      if (typeof syncAdminFormMode === "function") syncAdminFormMode();
+
       const title = document.getElementById("item-form-title");
       if (title) title.textContent = "Edit Kartu · " + String(item.ID || "");
 
@@ -3519,7 +3649,20 @@
         Deskripsi_Modal: (document.getElementById("f-item-deskripsi").value || "").trim(),
         Tech_Tag: (document.getElementById("f-item-tech").value || "").trim(),
         Ikon_Brand: (document.getElementById("f-item-ikon").value || "").trim(),
-        Link_Tujuan_URL: (document.getElementById("f-item-link-tujuan").value || "").trim(),
+        Link_Tujuan_URL: (function () {
+          let raw = (document.getElementById("f-item-link-tujuan").value || "").trim();
+          const waMsg = (document.getElementById("f-item-wa-text") ? document.getElementById("f-item-wa-text").value : "").trim();
+          const digits = raw.replace(/[\s\-+()]/g, "");
+          if (/^(08|628)\d{6,}$/.test(digits)) {
+            const norm = digits.startsWith("0") ? "62" + digits.slice(1) : digits;
+            raw = "https://wa.me/" + norm;
+          }
+          if (raw.includes("wa.me/") && waMsg) {
+            const base = raw.split("?")[0];
+            raw = base + "?text=" + encodeURIComponent(waMsg);
+          }
+          return raw;
+        })(),
         Teks_Tombol: (document.getElementById("f-item-teks-tombol").value || "").trim() || "Lihat Detail",
         Tipe_Media: document.getElementById("f-item-tipe-media").value,
         Link_Media_Drive: (document.getElementById("f-item-link-media").value || "").trim(),
@@ -3712,7 +3855,7 @@
       const panel = document.getElementById("admin-panel");
       if (panel) {
         panel.addEventListener("click", function (e) {
-          if (e.target.hasAttribute("data-close-admin")) closeAdminPanel();
+          if (e.target.closest("[data-close-admin]")) closeAdminPanel();
         });
       }
 
@@ -3754,7 +3897,7 @@
       const itemModal = document.getElementById("item-modal");
       if (itemModal) {
         itemModal.addEventListener("click", function (e) {
-          if (e.target.hasAttribute("data-close-item-modal")) closeItemModal();
+          if (e.target.closest("[data-close-item-modal]")) closeItemModal();
         });
       }
 
@@ -3762,7 +3905,7 @@
       const shareModal = document.getElementById("share-modal");
       if (shareModal) {
         shareModal.addEventListener("click", function (e) {
-          if (e.target.hasAttribute("data-close-share-modal")) closeShareModal();
+          if (e.target.closest("[data-close-share-modal]")) closeShareModal();
         });
       }
 
