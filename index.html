@@ -17,7 +17,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- ============ TAILWIND CSS (CDN) ============ -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com">
+    document.addEventListener("DOMContentLoaded", () => {
+      if (typeof renderIconVisualPicker === "function") renderIconVisualPicker();
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#btn-open-admin, #btn-new-item, [data-edit-item], [data-admin-tab]")) {
+          setTimeout(() => {
+            if (typeof renderIconVisualPicker === "function") renderIconVisualPicker();
+          }, 50);
+        }
+      });
+    });
+
+  </script>
   <script>
     tailwind.config = {
       theme: {
@@ -1139,6 +1151,13 @@
       .modal-close-btn { width: 40px; height: 40px; }
       .admin-icon-btn { width: 44px; height: 44px; }
     }
+  
+    .brand-chip img, .cat-icon-box img {
+      display: inline-block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
   </style>
 </head>
 
@@ -1710,10 +1729,15 @@
                 <label class="admin-label" for="f-item-tech">Tech Tag</label>
                 <input id="f-item-tech" class="admin-input" type="text" placeholder="React · Tailwind" />
               </div>
-              <div>
-                <label class="admin-label" for="f-item-ikon">Ikon Brand</label>
-                <input id="f-item-ikon" class="admin-input" type="text" placeholder="whatsapp, instagram, tiktok, github…" />
-                <p class="mt-1 text-[10px] text-muted">Contoh: whatsapp, instagram, tiktok, youtube, github, mail, globe, send</p>
+              <div class="sm:col-span-2">
+                <label class="admin-label" for="f-item-ikon">Ikon Brand &amp; Simbol (Klik Gambar di Bawah)</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="f-item-ikon-preview" class="w-10 h-10 shrink-0 rounded-xl border border-cardBorder bg-black/25 flex items-center justify-center text-accent"></div>
+                  <input id="f-item-ikon" class="admin-input flex-1 min-w-[140px]" type="text" placeholder="Pilih dari gambar atau ketik nama…" />
+                  <input id="icon-picker-search" class="admin-input w-40 text-xs" type="text" placeholder="Cari logo…" />
+                  <button type="button" id="btn-clear-ikon" class="px-3 py-2 rounded-xl border border-cardBorder text-xs text-muted hover:text-main transition">Reset</button>
+                </div>
+                <div id="icon-visual-picker" class="mt-2.5 grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-2.5 rounded-xl border border-cardBorder bg-black/20"></div>
               </div>
             </div>
 
@@ -2051,14 +2075,35 @@
        7. SMART BRAND ICON LOADER
        ========================================================= */
     const BRAND_ICONS = new Set([
-      "github","instagram","youtube","whatsapp","tiktok","linkedin",
-      "behance","dribbble","figma","x","telegram","facebook","twitter",
-      "pinterest","medium","spotify","discord","gitlab","notion","threads",
-      "patreon","reddit","snapchat","twitch","vimeo","wechat","line",
-      "mastodon","bluesky","google","apple","slack","trello",
-      "codepen","codesandbox","stackoverflow","react","nextdotjs",
-      "vuedotjs","nodedotjs","tailwindcss","typescript","javascript"
+      // Sosial Media & Chat
+      "whatsapp","instagram","tiktok","youtube","facebook","x","twitter","threads",
+      "telegram","discord","linkedin","pinterest","snapchat","reddit","line","wechat",
+      "twitch","vimeo","mastodon","bluesky","medium","substack","tumblr","quora",
+      // Bisnis, Marketplace & Pembayaran
+      "shopee","tokopedia","bukalapak","lazada","grab","gojek","paypal","stripe",
+      "wise","patreon","kofi","buymeacoffee","gumroad","shopify","etsy","amazon",
+      // Desain, Foto, Audio & Video (DKV)
+      "figma","canva","inkscape","gimp","blender","adobephotoshop","adobeillustrator",
+      "adobepremierepro","adobeaftereffects","adobelightroom","davinciresolve",
+      "obsstudio","behance","dribbble","unsplash","spotify","soundcloud","applemusic",
+      "youtubemusic","vlcmediaplayer",
+      // Web, Cloud, Dev & AI
+      "github","gitlab","bitbucket","cloudflare","cloudflarepages","vercel","netlify",
+      "firebase","supabase","google","googledrive","googlesheets","googledocs",
+      "googlemaps","googlecalendar","gmail","notion","trello","slack","zoom",
+      "googlemeet","microsoftteams","apple","android","linux","ubuntu","kalilinux",
+      "windows","python","cplusplus","javascript","typescript","html5","css3",
+      "react","nextdotjs","vuedotjs","nodedotjs","tailwindcss","bootstrap","wordpress",
+      "openai","googlegemini","anthropic","huggingface","codepen","codesandbox","stackoverflow"
     ]);
+
+    const LUCIDE_ICONS = [
+      "globe","link","external-link","mail","phone","message-circle","send","share-2",
+      "map-pin","calendar","clock","briefcase","building-2","home","store","shopping-bag",
+      "shopping-cart","credit-card","wallet","tag","award","star","heart","sparkles",
+      "file-text","folder","folder-open","image","video","film","camera","music",
+      "mic","code-2","terminal","cpu","palette","pen-tool","layers","book-open","graduation-cap"
+    ];
 
     function parseBrand(raw) {
       if (!raw) return "";
@@ -2066,6 +2111,13 @@
       s = s.replace(/^(simple-?icons?|brand|lucide)\s*[:\-]\s*/i, "");
       s = s.replace(/^fa[-:]/, "");
       return s.replace(/[^a-z0-9]/g, "");
+    }
+
+    function renderBrandImg(brand, sizePx) {
+      const url = "https://cdn.simpleicons.org/" + encodeURIComponent(brand);
+      return '<img src="' + url + '" alt="' + esc(brand) + '" loading="lazy" ' +
+             'style="width:' + sizePx + 'px;height:' + sizePx + 'px;object-fit:contain;display:inline-block;" ' +
+             'onerror="this.style.display=\'none\'" />';
     }
 
     function buildBrandIconHTML(item, opts) {
@@ -2076,27 +2128,14 @@
       const brand = parseBrand(raw);
 
       if (brand && BRAND_ICONS.has(brand)) {
-        const url = "https://cdn.simpleicons.org/" + brand;
-        return (
-          '<div class="' + sizeClass + '">' +
-            '<span class="brand-icon-mask" ' +
-                  'data-brand="' + esc(brand) + '" ' +
-                  'data-icon-url="' + esc(url) + '" ' +
-                  'style="-webkit-mask-image: url(\'' + esc(url) + '\'); mask-image: url(\'' + esc(url) + '\');"></span>' +
-          '</div>'
-        );
+        return '<div class="' + sizeClass + '">' + renderBrandImg(brand, 22) + '</div>';
       }
 
       const fallback = iconForCategory(item.Kategori);
-      const iconName = (raw && /^[a-z][a-z0-9-]*$/i.test(raw))
-        ? raw.toLowerCase()
-        : fallback;
-
+      const iconName = (raw && /^[a-z][a-z0-9-]*$/i.test(raw)) ? raw.toLowerCase() : fallback;
       return (
         '<div class="' + sizeClass + '">' +
-          '<i data-lucide="' + esc(iconName) + '" ' +
-             'data-fallback="' + esc(fallback) + '" ' +
-             'class="' + esc(iconSize) + '"></i>' +
+          '<i data-lucide="' + esc(iconName) + '" data-fallback="' + esc(fallback) + '" class="' + esc(iconSize) + '"></i>' +
         '</div>'
       );
     }
@@ -2107,24 +2146,14 @@
       const brand = parseBrand(raw);
 
       if (brand && BRAND_ICONS.has(brand)) {
-        const url = "https://cdn.simpleicons.org/" + brand;
-        return (
-          '<span class="brand-chip">' +
-            '<span class="brand-icon-mask" ' +
-                  'data-brand="' + esc(brand) + '" ' +
-                  'data-icon-url="' + esc(url) + '" ' +
-                  'style="-webkit-mask-image: url(\'' + esc(url) + '\'); mask-image: url(\'' + esc(url) + '\');"></span>' +
-          '</span>'
-        );
+        return '<span class="brand-chip">' + renderBrandImg(brand, 15) + '</span>';
       }
 
       const fallback = iconForCategory(item.Kategori);
       const iconName = (raw && /^[a-z][a-z0-9-]*$/i.test(raw)) ? raw.toLowerCase() : fallback;
       return (
         '<span class="brand-chip">' +
-          '<i data-lucide="' + esc(iconName) + '" ' +
-             'data-fallback="' + esc(fallback) + '" ' +
-             'style="width:16px;height:16px;color:var(--accent);"></i>' +
+          '<i data-lucide="' + esc(iconName) + '" data-fallback="' + esc(fallback) + '" style="width:16px;height:16px;color:var(--accent);"></i>' +
         '</span>'
       );
     }
@@ -2442,26 +2471,28 @@
       return c === "kontak_medsos" || c === "kontak" || c === "medsos";
     }
 
-    function resolveSocialIcon(iconName, url) {
-      const raw = String(iconName || "").toLowerCase().trim();
+    function detectBrandFromUrl(url) {
       const u = String(url || "").toLowerCase();
-      if (raw.includes("wa") || raw.includes("whatsapp") || u.includes("wa.me") || u.includes("whatsapp.com"))
-        return { lucide: "message-circle", color: "text-emerald-400", hover: "hover:border-emerald-400/50 hover:text-emerald-400" };
-      if (raw.includes("ig") || raw.includes("insta") || u.includes("instagram.com"))
-        return { lucide: "instagram", color: "text-pink-400", hover: "hover:border-pink-400/50 hover:text-pink-400" };
-      if (raw.includes("tiktok") || raw.includes("music") || u.includes("tiktok.com"))
-        return { lucide: "music-2", color: "text-cyan-400", hover: "hover:border-cyan-400/50 hover:text-cyan-400" };
-      if (raw.includes("yt") || raw.includes("youtube") || u.includes("youtube.com") || u.includes("youtu.be"))
-        return { lucide: "youtube", color: "text-red-400", hover: "hover:border-red-400/50 hover:text-red-400" };
-      if (raw.includes("git") || u.includes("github.com"))
-        return { lucide: "github", color: "text-sky-400", hover: "hover:border-sky-400/50 hover:text-sky-400" };
-      if (raw.includes("mail") || raw.includes("email") || u.startsWith("mailto:"))
-        return { lucide: "mail", color: "text-amber-400", hover: "hover:border-amber-400/50 hover:text-amber-400" };
-      if (raw.includes("tele") || u.includes("t.me") || u.includes("telegram"))
-        return { lucide: "send", color: "text-sky-400", hover: "hover:border-sky-400/50 hover:text-sky-400" };
-      if (raw.includes("linkedin") || u.includes("linkedin.com"))
-        return { lucide: "linkedin", color: "text-blue-400", hover: "hover:border-blue-400/50 hover:text-blue-400" };
-      return { lucide: raw || "arrow-up-right", color: "text-accent", hover: "hover:border-white/30 hover:text-ink" };
+      if (!u) return "";
+      const map = [
+        ["wa.me", "whatsapp"], ["whatsapp.com", "whatsapp"],
+        ["instagram.com", "instagram"], ["tiktok.com", "tiktok"],
+        ["youtube.com", "youtube"], ["youtu.be", "youtube"],
+        ["github.com", "github"], ["gitlab.com", "gitlab"],
+        ["t.me", "telegram"], ["telegram.", "telegram"],
+        ["linkedin.com", "linkedin"], ["facebook.com", "facebook"],
+        ["fb.com", "facebook"], ["x.com", "x"], ["twitter.com", "twitter"],
+        ["threads.net", "threads"], ["discord.gg", "discord"], ["discord.com", "discord"],
+        ["behance.net", "behance"], ["dribbble.com", "dribbble"],
+        ["figma.com", "figma"], ["canva.com", "canva"],
+        ["spotify.com", "spotify"], ["shopee.co", "shopee"],
+        ["tokopedia.com", "tokopedia"], ["notion.so", "notion"],
+        ["mailto:", "gmail"]
+      ];
+      for (let i = 0; i < map.length; i++) {
+        if (u.includes(map[i][0])) return map[i][1];
+      }
+      return "";
     }
 
     function renderQuickSocials() {
@@ -2480,7 +2511,19 @@
       list.forEach(function (it) {
         const href = String(it.Link_Tujuan_URL || "#").trim();
         const label = String(it.Judul || "Link").trim();
-        const meta = resolveSocialIcon(it.Ikon_Brand, href);
+        const rawIcon = String(it.Ikon_Brand || "").trim();
+        const parsedBrand = parseBrand(rawIcon) || detectBrandFromUrl(href);
+
+        let iconHtml = "";
+        if (parsedBrand && BRAND_ICONS.has(parsedBrand)) {
+          iconHtml = renderBrandImg(parsedBrand, 15);
+        } else {
+          const lucideName = (rawIcon && /^[a-z][a-z0-9-]*$/i.test(rawIcon))
+            ? rawIcon.toLowerCase()
+            : (href.startsWith("mailto:") ? "mail" : href.startsWith("tel:") ? "phone" : "arrow-up-right");
+          iconHtml = '<i data-lucide="' + esc(lucideName) + '" class="h-3.5 w-3.5 text-accent"></i>';
+        }
+
         const a = document.createElement("a");
         a.href = href;
         if (!href.startsWith("mailto:") && !href.startsWith("tel:")) {
@@ -2488,10 +2531,10 @@
           a.rel = "noopener noreferrer";
         }
         a.setAttribute("aria-label", label);
-        a.className = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink transition " + meta.hover;
+        a.className = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink transition hover:border-white/30";
         a.style.borderColor = "var(--card-border)";
         a.style.background = "var(--card-bg)";
-        a.innerHTML = '<i data-lucide="' + esc(meta.lucide) + '" class="h-3.5 w-3.5 ' + meta.color + '"></i><span>' + esc(label) + '</span>';
+        a.innerHTML = iconHtml + '<span>' + esc(label) + '</span>';
         wrap.appendChild(a);
       });
       createIconsSafely();
@@ -3580,6 +3623,82 @@
 
       activateAdminTab("content");
 
+
+    function renderIconVisualPicker() {
+      const grid = document.getElementById("icon-visual-picker");
+      const input = document.getElementById("f-item-ikon");
+      const preview = document.getElementById("f-item-ikon-preview");
+      const searchEl = document.getElementById("icon-picker-search");
+      const clearBtn = document.getElementById("btn-clear-ikon");
+      if (!grid || !input) return;
+
+      const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+      const rawVal = (input.value || "").trim().toLowerCase();
+      const parsedBrand = parseBrand(rawVal);
+
+      if (preview) {
+        if (!rawVal) {
+          preview.innerHTML = '<span class="text-[10px] opacity-50">—</span>';
+        } else if (BRAND_ICONS.has(parsedBrand)) {
+          preview.innerHTML = renderBrandImg(parsedBrand, 20);
+        } else {
+          preview.innerHTML = '<i data-lucide="' + esc(rawVal) + '" class="w-5 h-5"></i>';
+          if (window.lucide) lucide.createIcons({ nodes: [preview] });
+        }
+      }
+
+      const brandList = Array.from(BRAND_ICONS).map(name => ({ name, kind: "brand" }));
+      const lucideList = (typeof LUCIDE_ICONS !== "undefined" ? LUCIDE_ICONS : []).map(name => ({ name, kind: "lucide" }));
+      const allIcons = [...brandList, ...lucideList].filter(it => !q || it.name.includes(q));
+
+      grid.innerHTML = allIcons.map(it => {
+        const active = rawVal === it.name || parsedBrand === it.name;
+        const iconVisual = it.kind === "brand"
+          ? renderBrandImg(it.name, 20)
+          : '<i data-lucide="' + it.name + '" class="w-5 h-5"></i>';
+
+        return `
+          <button type="button" data-pick-icon="${it.name}" title="${it.name}"
+            class="flex flex-col items-center justify-center gap-1.5 p-2 rounded-lg border text-center transition ${
+              active
+                ? "border-accent bg-accent/20 text-main shadow-sm"
+                : "border-white/10 bg-white/[0.03] text-muted hover:border-white/25 hover:text-main"
+            }">
+            <span class="w-6 h-6 flex items-center justify-center">${iconVisual}</span>
+            <span class="text-[10px] font-medium truncate w-full">${it.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      if (window.lucide) lucide.createIcons({ nodes: [grid] });
+
+      grid.querySelectorAll("[data-pick-icon]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          input.value = btn.getAttribute("data-pick-icon");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          renderIconVisualPicker();
+        });
+      });
+
+      if (searchEl && !searchEl.dataset.bound) {
+        searchEl.dataset.bound = "1";
+        searchEl.addEventListener("input", renderIconVisualPicker);
+      }
+      if (input && !input.dataset.boundPicker) {
+        input.dataset.boundPicker = "1";
+        input.addEventListener("input", renderIconVisualPicker);
+      }
+      if (clearBtn && !clearBtn.dataset.bound) {
+        clearBtn.dataset.bound = "1";
+        clearBtn.addEventListener("click", () => {
+          input.value = "";
+          if (searchEl) searchEl.value = "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          renderIconVisualPicker();
+        });
+      }
+    }
+
       const set = function (id, v) {
         const el = document.getElementById(id);
         if (el) el.value = v == null ? "" : String(v);
@@ -3594,6 +3713,7 @@
       set("f-item-deskripsi", item.Deskripsi_Modal);
       set("f-item-tech", item.Tech_Tag);
       set("f-item-ikon", item.Ikon_Brand);
+      renderIconVisualPicker();
       set("f-item-link-tujuan", item.Link_Tujuan_URL);
       set("f-item-teks-tombol", item.Teks_Tombol);
       set("f-item-tipe-media", item.Tipe_Media || "");
