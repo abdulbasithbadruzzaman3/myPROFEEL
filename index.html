@@ -1691,14 +1691,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="admin-label" for="f-item-kategori">Kategori</label>
-                <select id="f-item-kategori" class="admin-select">
-                  <option value="Kontak_Medsos">Kontak / Medsos (Header Atas)</option>
-                  <option value="Web_App">Web App</option>
-                  <option value="Desain_DKV">Desain DKV</option>
-                  <option value="Video_Motion">Video Motion</option>
-                  <option value="Profil_Brand">Profil Brand</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
+                <input id="f-item-kategori" class="admin-input" list="kategori-presets" placeholder="Ketik kategori baru atau pilih yang sudah ada…" />
+                <datalist id="kategori-presets">
+                  <option value="Kontak_Medsos">Kontak / Medsos (Tombol Header Atas)</option>
+                </datalist>
+                <p class="mt-1 text-[10px] leading-relaxed text-muted">
+                  <b>Cara kerja:</b> Pilih <code>Kontak_Medsos</code> untuk tombol header atas, atau ketik nama kategori baru secara manual (mis. <code>Web_App</code>, <code>Desain_DKV</code>). Kategori yang sudah tersimpan otomatis muncul di daftar pilihan &amp; filter depan.
+                </p>
               </div>
               <div data-card-only>
                 <label class="admin-label" for="f-item-ukuran">Ukuran Kartu</label>
@@ -1766,7 +1765,8 @@
                   <option value="">— Tidak ada —</option>
                   <option value="image">Image</option>
                   <option value="video">Video</option>
-                  <option value="folder">Folder Drive</option>
+                  <option value="pdf">PDF Dokumen</option>
+                  <option value="folder">Folder Drive (Foto/Video/PDF)</option>
                 </select>
               </div>
               <div>
@@ -1777,7 +1777,7 @@
 
             <div data-card-only>
               <label class="admin-label" for="f-item-file">Upload File Langsung</label>
-              <input id="f-item-file" class="admin-input" type="file" accept="image/*,video/*" />
+              <input id="f-item-file" class="admin-input" type="file" accept="image/*,video/*,application/pdf,.pdf" />
               <p class="mt-1 text-[10px] text-muted">File otomatis diunggah ke Drive dan mengisi kolom di atas.</p>
             </div>
 
@@ -2049,8 +2049,10 @@
     function iconForCategory(category) {
       const c = String(category || "").toLowerCase();
       if (/(web|app|kode|code|dev|sistem|program)/.test(c)) return "code-2";
-      if (/(desain|dkv|design|grafis|graphic|poster|brand|ilustr)/.test(c)) return "palette";
+      if (/(desain|dkv|design|grafis|graphic|poster|ilustr)/.test(c)) return "palette";
       if (/(video|motion|animasi|film|sinema)/.test(c)) return "clapperboard";
+      if (/(properti|bisnis|estate|rumah|kavling|usaha|toko|produk)/.test(c)) return "building-2";
+      if (/(profil|brand|tentang|cv|resume|bio)/.test(c)) return "award";
       if (/(musik|audio|sound|podcast)/.test(c)) return "music";
       if (/(foto|photo|kamera|camera)/.test(c)) return "camera";
       if (/(tulis|artikel|blog|naskah|konten)/.test(c)) return "pen-line";
@@ -2220,7 +2222,7 @@
         const tipe = String(item.Tipe_Media || "").toLowerCase();
         raw = [{
           url: item.Link_Media_Drive,
-          type: tipe === "video" ? "video" : "image"
+          type: (tipe === "video" || tipe === "pdf") ? tipe : "image"
         }];
       }
 
@@ -2230,11 +2232,14 @@
 
         if (typeof entry === "string") {
           const lower = entry.toLowerCase();
+          const isPdf = /\.pdf(\?|$)/.test(lower);
           const isVideo =
-            /\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/.test(lower) ||
-            /youtube\.com|youtu\.be|vimeo\.com/.test(lower) ||
-            /drive\.google\.com\/(file|open)/.test(lower);
-          out.push({ url: entry, type: isVideo ? "video" : "image" });
+            !isPdf && (
+              /\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/.test(lower) ||
+              /youtube\.com|youtu\.be|vimeo\.com/.test(lower) ||
+              /drive\.google\.com\/(file|open)/.test(lower)
+            );
+          out.push({ url: entry, type: isPdf ? "pdf" : (isVideo ? "video" : "image") });
           return;
         }
 
@@ -2242,10 +2247,12 @@
           const url = entry.url || entry.URL || entry.src || entry.link || entry.Link || "";
           if (!url) return;
           let type = String(entry.type || entry.Tipe || entry.Type || "").toLowerCase();
-          if (type !== "video" && type !== "image") {
-            type = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) ? "video" : "image";
+          if (type !== "video" && type !== "image" && type !== "pdf") {
+            if (/\.pdf(\?|$)/i.test(url)) type = "pdf";
+            else if (/\.(mp4|mov|webm|m4v)(\?|$)/i.test(url)) type = "video";
+            else type = "image";
           }
-          out.push({ url: url, type: type });
+          out.push({ url: url, type: type, thumb: entry.thumb || "" });
         }
       });
 
@@ -2866,15 +2873,17 @@
         return;
       }
 
-      if (slide.type === "video") {
+      if (slide.type === "video" || slide.type === "pdf") {
         const embed = getVideoEmbedUrl(slide.url);
+        const frameTitle = slide.type === "pdf" ? "PDF preview" : "Video preview";
+        const ratioClass = slide.type === "pdf" ? "w-full h-[62vh] min-h-[340px] max-h-[560px]" : "aspect-video w-full";
         viewer.innerHTML =
-          '<div class="aspect-video w-full bg-black">' +
+          '<div class="' + ratioClass + ' bg-black">' +
             '<iframe src="' + esc(embed) + '" ' +
                     'class="w-full h-full" ' +
                     'allow="autoplay; encrypted-media; fullscreen; picture-in-picture" ' +
                     'allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" ' +
-                    'title="Video preview"></iframe>' +
+                    'title="' + frameTitle + '"></iframe>' +
           '</div>';
       } else {
         const imgUrl = getImageUrl(slide.url, 1600);
@@ -2941,12 +2950,13 @@
 
         const thumbUrl = driveImageUrl(slide.url, 200);
 
-        if (slide.type === "video") {
+        if (slide.type === "video" || slide.type === "pdf") {
+          const markIcon = slide.type === "pdf" ? "file-text" : "play";
           btn.innerHTML =
             (thumbUrl
               ? '<img src="' + esc(thumbUrl) + '" alt="Slide ' + (i + 1) + '" loading="lazy" />'
               : '<div style="width:100%;height:100%;background:#111;"></div>') +
-            '<span class="thumb-video-mark"><i data-lucide="play"></i></span>';
+            '<span class="thumb-video-mark"><i data-lucide="' + markIcon + '"></i></span>';
         } else {
           btn.innerHTML = '<img src="' + esc(thumbUrl) + '" alt="Slide ' + (i + 1) + '" loading="lazy" />';
         }
@@ -3550,11 +3560,27 @@
       if (e.target && (e.target.id === "f-item-ikon" || e.target.id === "f-item-link-tujuan")) syncAdminFormMode();
     });
 
+    function syncCategoryDatalist(items) {
+      const dl = document.getElementById("kategori-presets");
+      if (!dl) return;
+      const seen = new Set(["kontak_medsos"]);
+      let html = '<option value="Kontak_Medsos">Kontak / Medsos (Tombol Header Atas)</option>';
+      (items || []).forEach(function (it) {
+        const raw = String(it && it.Kategori || "").trim();
+        if (!raw) return;
+        const key = raw.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        html += '<option value="' + esc(raw) + '">' + esc(formatLabel(raw)) + '</option>';
+      });
+      dl.innerHTML = html;
+    }
+
     function renderAdminItemsList() {
       const wrap = document.getElementById("admin-items-list");
-      if (!wrap) return;
-
       const items = Array.isArray(window.APP_STATE.items) ? window.APP_STATE.items : [];
+      syncCategoryDatalist(items);
+      if (!wrap) return;
 
       if (items.length === 0) {
         wrap.innerHTML =
