@@ -64,6 +64,27 @@
   </script>
 
   <!-- ============ DESIGN TOKENS & EFEK VISUAL ============ -->
+  <!-- =========================================================
+       LOGO CONTROL PANEL (Atur Logo Lokal 3 Tema di Sini)
+       Simpan 3 file SVG-mu di folder yang sama dengan index.html
+       (atau buat subfolder assets/ lalu sesuaikan path-nya).
+       ========================================================= -->
+  <script>
+    window.LOGO_CONTROL_PANEL = {
+      // Path file SVG lokal untuk masing-masing tema:
+      files: {
+        navy:    "./logo-navy.svg",
+        light:   "./logo-light.svg",
+        stealth: "./logo-stealth.svg"
+      },
+      // Atur tampilan gambar di dalam frame header:
+      size: "74%",          // Ukuran logo di dalam bingkai (misal: "68%", "78%", "100%")
+      fit: "contain",       // "contain" (utuh tanpa terpotong) atau "cover" (penuh bingkai)
+      borderRadius: "12px", // Sudut membulat gambar di dalam frame
+      altText: "AERION Logo"
+    };
+  </script>
+
   <style>
     /* ---------- 1. SISTEM 3 TEMA ---------- */
     :root,
@@ -226,43 +247,58 @@
 
     .logo-frame {
       position: relative;
+      isolation: isolate;
       display: grid;
       place-items: center;
-      width: 62px;
-      height: 62px;
-      border-radius: 20px;
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
       color: var(--accent);
       background:
         radial-gradient(120% 120% at 30% 15%,
-          rgba(var(--accent-rgb), 0.22),
-          rgba(var(--accent-rgb), 0.05) 55%,
-          transparent 78%);
-      border: 1px solid rgba(var(--accent-rgb), 0.30);
-      box-shadow:
-        0 0 28px -8px rgba(var(--accent-rgb), 0.75),
-        inset 0 0 22px -12px rgba(var(--accent-rgb), 0.95);
-      transition: box-shadow .45s ease, border-color .45s ease, color .45s ease;
+          rgba(var(--accent-rgb), 0.16),
+          rgba(var(--accent-rgb), 0.03) 65%,
+          transparent 100%);
+      box-shadow: inset 0 0 18px -8px rgba(var(--accent-rgb), 0.55);
+      transition: box-shadow .45s ease, color .45s ease;
     }
+    /* Lapisan Terluar: Bingkai Garis Tepi Pembungkus */
+    .logo-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 3;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.38);
+      box-shadow: 0 0 22px -6px rgba(var(--accent-rgb), 0.45);
+      pointer-events: none;
+    }
+    /* Lapisan Tengah: Gelembung Cahaya Berputar di Dalam Bingkai Terluar */
     .logo-frame::after {
       content: '';
       position: absolute;
-      inset: -2px;
-      border-radius: inherit;
-      z-index: 0;
+      inset: 3px;
+      border-radius: 19px;
+      z-index: 1;
       background: conic-gradient(from 160deg,
         transparent 0%,
-        rgba(var(--accent-rgb), 0.55) 22%,
-        transparent 45%,
+        rgba(var(--accent-rgb), 0.65) 24%,
+        transparent 52%,
         transparent 100%);
-      filter: blur(9px);
-      opacity: .55;
+      filter: blur(8px);
+      opacity: .80;
       animation: spinSlow 9s linear infinite;
       pointer-events: none;
     }
-    .logo-frame > svg, .logo-frame > i { position: relative; z-index: 1; }
+    .logo-frame > svg, .logo-frame > i, .logo-frame > img {
+      position: relative;
+      z-index: 2;
+      transition: opacity .25s ease, transform .25s ease;
+    }
     @keyframes spinSlow { to { transform: rotate(360deg); } }
     @media (min-width: 640px) {
-      .logo-frame { width: 72px; height: 72px; border-radius: 22px; }
+      .logo-frame { width: 76px; height: 76px; border-radius: 24px; }
+      .logo-frame::after { border-radius: 21px; }
     }
 
     #brand-bio {
@@ -1196,7 +1232,16 @@
             <div class="flex items-start gap-4 sm:gap-6">
 
               <div class="logo-frame shrink-0" aria-hidden="true">
+                <img
+                  id="brand-logo-img"
+                  src="./logo-navy.svg"
+                  alt="AERION Logo"
+                  style="width: 74%; height: 74%; object-fit: contain; border-radius: 12px;"
+                  onerror="this.style.display='none'; document.getElementById('brand-logo-fallback').style.display='block';"
+                />
                 <svg
+                  id="brand-logo-fallback"
+                  style="display:none;"
                   viewBox="0 0 64 64"
                   width="34"
                   height="34"
@@ -1204,15 +1249,13 @@
                   xmlns="http://www.w3.org/2000/svg"
                   class="sm:w-[38px] sm:h-[38px]"
                 >
-                  <g>
+                  <path d="M32,5C35.5,17,38,31,39.5,47C34.5,33,33,17,32,5Z" />
+                  <path d="M32,5C40,15,45.5,29,48.5,44C42.5,30,36.5,15,32,5Z" />
+                  <path d="M32,5C44,12,52,24,57,39C49.5,26,39,12,32,5Z" />
+                  <g transform="scale(-1,1) translate(-64,0)">
                     <path d="M32,5C35.5,17,38,31,39.5,47C34.5,33,33,17,32,5Z" />
                     <path d="M32,5C40,15,45.5,29,48.5,44C42.5,30,36.5,15,32,5Z" />
                     <path d="M32,5C44,12,52,24,57,39C49.5,26,39,12,32,5Z" />
-                    <g transform="scale(-1,1) translate(-64,0)">
-                      <path d="M32,5C35.5,17,38,31,39.5,47C34.5,33,33,17,32,5Z" />
-                      <path d="M32,5C40,15,45.5,29,48.5,44C42.5,30,36.5,15,32,5Z" />
-                      <path d="M32,5C44,12,52,24,57,39C49.5,26,39,12,32,5Z" />
-                    </g>
                   </g>
                 </svg>
               </div>
@@ -1962,6 +2005,26 @@
           .getPropertyValue("--bg").trim();
         if (bg) meta.setAttribute("content", bg);
       }
+
+      // Sinkronkan Logo Lokal dari LOGO_CONTROL_PANEL
+      const cfg = window.LOGO_CONTROL_PANEL || {};
+      const files = cfg.files || {};
+      const logoSrc = files[next] || files.navy || "./logo-navy.svg";
+      const logoImg = document.getElementById("brand-logo-img");
+      const logoFallback = document.getElementById("brand-logo-fallback");
+      if (logoImg) {
+        if (cfg.size) { logoImg.style.width = cfg.size; logoImg.style.height = cfg.size; }
+        if (cfg.fit) logoImg.style.objectFit = cfg.fit;
+        if (cfg.borderRadius) logoImg.style.borderRadius = cfg.borderRadius;
+        if (cfg.altText) logoImg.alt = cfg.altText;
+        logoImg.style.display = "block";
+        if (logoFallback) logoFallback.style.display = "none";
+        if (logoImg.getAttribute("src") !== logoSrc) {
+          logoImg.setAttribute("src", logoSrc);
+        }
+      }
+      const fav = document.querySelector('link[rel="icon"]');
+      if (fav) fav.setAttribute("href", logoSrc);
     }
 
     function initThemeControls() {
