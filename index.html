@@ -2892,16 +2892,14 @@
     function buildGalleryViewerHTML() {
       return (
         '<div class="relative">' +
-          '<div id="modal-media-viewer"></div>' +
-          '<div id="modal-nav-wrap" class="absolute inset-0 flex items-center justify-between px-2 pointer-events-none" hidden>' +
-            '<button type="button" id="modal-prev" class="nav-btn pointer-events-auto" aria-label="Media sebelumnya">' +
-              '<i data-lucide="chevron-left"></i>' +
-            '</button>' +
-            '<button type="button" id="modal-next" class="nav-btn pointer-events-auto" aria-label="Media berikutnya">' +
-              '<i data-lucide="chevron-right"></i>' +
-            '</button>' +
-          '</div>' +
-          '<div id="modal-slide-counter" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px] tracking-wider" ' +
+          '<div id="modal-media-viewer" class="relative z-10"></div>' +
+          '<button type="button" id="modal-prev" class="nav-btn absolute left-2 top-1/2 -translate-y-1/2 z-20" hidden aria-label="Media sebelumnya">' +
+            '<i data-lucide="chevron-left"></i>' +
+          '</button>' +
+          '<button type="button" id="modal-next" class="nav-btn absolute right-2 top-1/2 -translate-y-1/2 z-20" hidden aria-label="Media berikutnya">' +
+            '<i data-lucide="chevron-right"></i>' +
+          '</button>' +
+          '<div id="modal-slide-counter" class="absolute bottom-3 right-3 z-20 pointer-events-none px-2.5 py-1 rounded-full font-mono text-[10px] tracking-wider" ' +
                'style="background: rgba(2,6,23,.72); color:#F8FAFC; border:1px solid rgba(255,255,255,.16); backdrop-filter: blur(6px);"></div>' +
         '</div>' +
         '<div id="modal-thumbnails" class="flex gap-2 overflow-x-auto p-3" style="border-bottom: 1px solid var(--card-border);"></div>'
@@ -2915,11 +2913,12 @@
       if (prev) prev.addEventListener("click", function () { navigateGallery(-1); });
       if (next) next.addEventListener("click", function () { navigateGallery(1); });
 
-      const navWrap = document.getElementById("modal-nav-wrap");
-      if (navWrap) {
-        if (MODAL_STATE.gallery.length > 1) navWrap.removeAttribute("hidden");
-        else navWrap.setAttribute("hidden", "");
-      }
+      const hasMulti = MODAL_STATE.gallery.length > 1;
+      [prev, next].forEach(function (btn) {
+        if (!btn) return;
+        if (hasMulti) btn.removeAttribute("hidden");
+        else btn.setAttribute("hidden", "");
+      });
     }
 
     function renderGallerySlide() {
@@ -2939,7 +2938,9 @@
       if (slide.type === "video" || slide.type === "pdf") {
         const embed = getVideoEmbedUrl(slide.url);
         const frameTitle = slide.type === "pdf" ? "PDF preview" : "Video preview";
-        const ratioClass = slide.type === "pdf" ? "w-full h-[62vh] min-h-[340px] max-h-[560px]" : "aspect-video w-full";
+        const ratioClass = slide.type === "pdf"
+          ? "w-full h-[65vh] min-h-[360px] max-h-[600px]"
+          : "w-full h-[54vh] sm:h-auto sm:aspect-video min-h-[300px] max-h-[540px]";
         viewer.innerHTML =
           '<div class="' + ratioClass + ' bg-black">' +
             '<iframe src="' + esc(embed) + '" ' +
